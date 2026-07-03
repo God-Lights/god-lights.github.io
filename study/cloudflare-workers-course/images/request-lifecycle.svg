@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="260" fill="#ffffff"/>
+  <text x="450" y="28" text-anchor="middle" font-size="18" font-weight="bold" fill="#1f2937">export default { fetch(request, env, ctx) } 실행 흐름</text>
+
+  <rect x="20" y="90" width="160" height="80" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="100" y="125" text-anchor="middle" font-size="13" fill="#1e1b4b">Request</text>
+  <text x="100" y="145" text-anchor="middle" font-size="11" fill="#1e1b4b">(HTTP 요청)</text>
+
+  <rect x="230" y="90" width="160" height="80" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="310" y="120" text-anchor="middle" font-size="13" fill="#78350f">fetch(request,</text>
+  <text x="310" y="138" text-anchor="middle" font-size="13" fill="#78350f">env, ctx)</text>
+
+  <rect x="440" y="90" width="160" height="80" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="520" y="120" text-anchor="middle" font-size="13" fill="#14532d">비즈니스 로직</text>
+  <text x="520" y="138" text-anchor="middle" font-size="11" fill="#14532d">(라우팅 / KV / API 호출)</text>
+
+  <rect x="650" y="90" width="160" height="80" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="730" y="125" text-anchor="middle" font-size="13" fill="#1e3a8a">Response</text>
+  <text x="730" y="145" text-anchor="middle" font-size="11" fill="#1e3a8a">(응답 반환)</text>
+
+  <line x1="180" y1="130" x2="225" y2="130" stroke="#4b5563" stroke-width="2" marker-end="url(#arrow2)"/>
+  <line x1="390" y1="130" x2="435" y2="130" stroke="#4b5563" stroke-width="2" marker-end="url(#arrow2)"/>
+  <line x1="600" y1="130" x2="645" y2="130" stroke="#4b5563" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <text x="450" y="220" text-anchor="middle" font-size="12" fill="#6b7280">Worker의 핵심은 Request를 받아 Response를 돌려주는 하나의 fetch 함수입니다.</text>
+</svg>

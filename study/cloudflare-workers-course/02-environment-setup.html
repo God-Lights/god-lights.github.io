@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>2. 개발 환경 준비하기 - GodLights Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../pygments.css">
+<link rel="stylesheet" href="../study.css">
+</head>
+<body>
+<header class="study-header">
+  <div class="study-header-inner">
+    <a class="brand" href="../index.html">GodLights Study</a>
+    <nav class="study-nav">
+      <a href="../../index.html">Home</a>
+      <a href="../cloudflare-workers-course/index.html">Cloudflare Workers 강의</a>
+      <a href="https://online-compiler.edshin09.workers.dev/" target="_blank" rel="noopener">온라인 컴파일러 열기 ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="study-main">
+<article class="markdown-body">
+<h1>2. 개발 환경 준비하기</h1>
+<p>Cloudflare Workers 개발에 필요한 것은 딱 세 가지입니다.</p>
+<ol>
+<li><strong>Node.js</strong> (v18 이상)</li>
+<li><strong>npm</strong> (또는 pnpm/yarn)</li>
+<li><strong>Cloudflare 계정</strong> (무료로 가입 가능)</li>
+</ol>
+<h2>2.1 Node.js 설치 확인</h2>
+<p>터미널에서 버전을 확인합니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="node -v
+npm -v">복사</button></span></div><div class="codehilite"><pre><span></span>node<span class="w"> </span>-v
+npm<span class="w"> </span>-v
+</pre></div>
+</div>
+<p>Node.js가 없다면 <a href="https://nodejs.org/">nodejs.org</a>에서 LTS 버전을 설치하세요.</p>
+<h2>2.2 Cloudflare 계정 만들기</h2>
+<p>아직 계정이 없다면 <a href="https://dash.cloudflare.com/sign-up">dash.cloudflare.com/sign-up</a>에서 무료로 가입할 수 있습니다.
+Workers는 별도의 신용카드 등록 없이 무료 티어로 바로 사용할 수 있습니다.</p>
+<h2>2.3 wrangler CLI</h2>
+<p><code>wrangler</code>는 Cloudflare Workers 공식 CLI 도구입니다. 프로젝트 생성, 로컬 개발 서버 실행, 배포까지 전부 이 도구로 합니다.</p>
+<p>전역 설치 없이 <code>npx</code>로 바로 사용하는 것을 추천합니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="npx wrangler --version">복사</button></span></div><div class="codehilite"><pre><span></span>npx<span class="w"> </span>wrangler<span class="w"> </span>--version
+</pre></div>
+</div>
+<h2>2.4 로그인하기</h2>
+<p>실제로 배포하려면 Cloudflare 계정에 로그인해야 합니다. (로컬 개발만 할 때는 로그인이 필요 없습니다.)</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="npx wrangler login">복사</button></span></div><div class="codehilite"><pre><span></span>npx<span class="w"> </span>wrangler<span class="w"> </span>login
+</pre></div>
+</div>
+<p>브라우저가 열리면서 Cloudflare 계정 인증 화면이 나타납니다. 로그인 후 권한을 승인하면 터미널에 "Successfully logged in" 메시지가 표시됩니다.</p>
+<p>로그인 상태는 아래 명령으로 확인할 수 있습니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="npx wrangler whoami">복사</button></span></div><div class="codehilite"><pre><span></span>npx<span class="w"> </span>wrangler<span class="w"> </span>whoami
+</pre></div>
+</div>
+<h2>참고 자료</h2>
+<ul>
+<li><a href="https://developers.cloudflare.com/workers/wrangler/install-and-update/">wrangler CLI 설치 가이드</a></li>
+<li><a href="https://dash.cloudflare.com/">Cloudflare 대시보드</a></li>
+</ul>
+<p>➡️ <a href="03-first-worker.html">다음: 첫 Worker 만들기</a>
+⬅️ <a href="01-introduction.html">이전: Cloudflare Workers란?</a></p>
+</article>
+</main>
+<footer class="study-footer">
+  <p>자료 출처: <a href="https://github.com/God-Lights/study/tree/Cloudflare" target="_blank" rel="noopener">God-Lights/study (Cloudflare 브랜치)</a></p>
+</footer>
+<script src="../study.js"></script>
+</body>
+</html>

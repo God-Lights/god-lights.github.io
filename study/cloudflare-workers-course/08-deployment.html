@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>8. 실제로 배포하기 - GodLights Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../pygments.css">
+<link rel="stylesheet" href="../study.css">
+</head>
+<body>
+<header class="study-header">
+  <div class="study-header-inner">
+    <a class="brand" href="../index.html">GodLights Study</a>
+    <nav class="study-nav">
+      <a href="../../index.html">Home</a>
+      <a href="../cloudflare-workers-course/index.html">Cloudflare Workers 강의</a>
+      <a href="https://online-compiler.edshin09.workers.dev/" target="_blank" rel="noopener">온라인 컴파일러 열기 ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="study-main">
+<article class="markdown-body">
+<h1>8. 실제로 배포하기</h1>
+<p>로컬에서 잘 동작하는 것을 확인했다면, 이제 실제 Cloudflare 엣지 네트워크에 배포해봅시다.</p>
+<h2>8.1 로그인 확인</h2>
+<p>아직 로그인하지 않았다면 먼저 로그인합니다. (2장 참고)</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="npx wrangler login
+npx wrangler whoami">복사</button></span></div><div class="codehilite"><pre><span></span>npx<span class="w"> </span>wrangler<span class="w"> </span>login
+npx<span class="w"> </span>wrangler<span class="w"> </span>whoami
+</pre></div>
+</div>
+<h2>8.2 배포하기</h2>
+<p>프로젝트 디렉터리에서 아래 명령 한 줄이면 끝입니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="npx wrangler deploy">복사</button></span></div><div class="codehilite"><pre><span></span>npx<span class="w"> </span>wrangler<span class="w"> </span>deploy
+</pre></div>
+</div>
+<p>성공하면 아래와 같은 출력이 나옵니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">text</span><span class="code-actions"><button type="button" class="copy-btn" data-code=" ⛅️ wrangler 4.x.x
+────────────────────
+Total Upload: 1.23 KiB / gzip: 0.65 KiB
+Uploaded cloudflare-workers-course-sample (2.1 sec)
+Published cloudflare-workers-course-sample (0.5 sec)
+  https://cloudflare-workers-course-sample.&lt;your-subdomain&gt;.workers.dev
+Current Deployment ID: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">복사</button></span></div><div class="codehilite"><pre><span></span> ⛅️ wrangler 4.x.x
+────────────────────
+Total Upload: 1.23 KiB / gzip: 0.65 KiB
+Uploaded cloudflare-workers-course-sample (2.1 sec)
+Published cloudflare-workers-course-sample (0.5 sec)
+  https://cloudflare-workers-course-sample.&lt;your-subdomain&gt;.workers.dev
+Current Deployment ID: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+</pre></div>
+</div>
+<p>출력된 URL(<code>*.workers.dev</code>)로 접속하면 방금 배포한 Worker가 전 세계 어디서든 접근 가능한 상태가 됩니다.</p>
+<h2>8.3 KV를 사용하는 경우 주의사항</h2>
+<p>7장에서 만든 KV 네임스페이스를 사용하는 프로젝트라면, <code>wrangler.jsonc</code>의 <code>kv_namespaces[].id</code>가 placeholder가 아닌 <strong>실제로 발급받은 id</strong>여야 배포 후에도 정상 동작합니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="npx wrangler kv namespace create VISITS_KV
+# 출력된 id를 wrangler.jsonc에 반영한 뒤
+npx wrangler deploy">복사</button></span></div><div class="codehilite"><pre><span></span>npx<span class="w"> </span>wrangler<span class="w"> </span>kv<span class="w"> </span>namespace<span class="w"> </span>create<span class="w"> </span>VISITS_KV
+<span class="c1"># 출력된 id를 wrangler.jsonc에 반영한 뒤</span>
+npx<span class="w"> </span>wrangler<span class="w"> </span>deploy
+</pre></div>
+</div>
+<h2>8.4 배포 확인하기</h2>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="curl https://cloudflare-workers-course-sample.&lt;your-subdomain&gt;.workers.dev/api/hello">복사</button></span></div><div class="codehilite"><pre><span></span>curl<span class="w"> </span>https://cloudflare-workers-course-sample.&lt;your-subdomain&gt;.workers.dev/api/hello
+</pre></div>
+</div>
+<p>Cloudflare 대시보드(<a href="https://dash.cloudflare.com/">dash.cloudflare.com</a> → Workers &amp; Pages)에서도 배포 상태, 요청 로그, 실시간 트래픽을 확인할 수 있습니다.</p>
+<h2>8.5 실시간 로그 보기</h2>
+<p>배포한 Worker의 실행 로그를 실시간으로 스트리밍할 수 있습니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="npx wrangler tail">복사</button></span></div><div class="codehilite"><pre><span></span>npx<span class="w"> </span>wrangler<span class="w"> </span>tail
+</pre></div>
+</div>
+<h2>8.6 롤백하기</h2>
+<p>배포에 문제가 있다면 이전 배포로 즉시 되돌릴 수 있습니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="npx wrangler rollback">복사</button></span></div><div class="codehilite"><pre><span></span>npx<span class="w"> </span>wrangler<span class="w"> </span>rollback
+</pre></div>
+</div>
+<h2>참고 자료</h2>
+<ul>
+<li><a href="https://developers.cloudflare.com/workers/wrangler/commands/#deploy">배포 가이드</a></li>
+<li><a href="https://developers.cloudflare.com/workers/wrangler/commands/#tail">wrangler tail 명령</a></li>
+<li><a href="https://dash.cloudflare.com/">Cloudflare 대시보드</a></li>
+</ul>
+<p>➡️ <a href="09-custom-domains.html">다음: 커스텀 도메인 연결하기</a>
+⬅️ <a href="07-kv-storage.html">이전: Workers KV로 데이터 저장하기</a></p>
+</article>
+</main>
+<footer class="study-footer">
+  <p>자료 출처: <a href="https://github.com/God-Lights/study/tree/Cloudflare" target="_blank" rel="noopener">God-Lights/study (Cloudflare 브랜치)</a></p>
+</footer>
+<script src="../study.js"></script>
+</body>
+</html>

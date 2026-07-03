@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>3. 첫 Worker 만들기 - GodLights Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../pygments.css">
+<link rel="stylesheet" href="../study.css">
+</head>
+<body>
+<header class="study-header">
+  <div class="study-header-inner">
+    <a class="brand" href="../index.html">GodLights Study</a>
+    <nav class="study-nav">
+      <a href="../../index.html">Home</a>
+      <a href="../cloudflare-workers-course/index.html">Cloudflare Workers 강의</a>
+      <a href="https://online-compiler.edshin09.workers.dev/" target="_blank" rel="noopener">온라인 컴파일러 열기 ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="study-main">
+<article class="markdown-body">
+<h1>3. 첫 Worker 만들기</h1>
+<h2>3.1 프로젝트 생성하기</h2>
+<p>Cloudflare가 제공하는 공식 스캐폴딩 도구로 새 프로젝트를 만들 수 있습니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="npm create cloudflare@latest my-first-worker">복사</button></span></div><div class="codehilite"><pre><span></span>npm<span class="w"> </span>create<span class="w"> </span>cloudflare@latest<span class="w"> </span>my-first-worker
+</pre></div>
+</div>
+<p>실행하면 대화형으로 몇 가지를 물어봅니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">text</span><span class="code-actions"><button type="button" class="copy-btn" data-code="What would you like to start with?          → &quot;Hello World&quot; Worker
+Which language do you want to use?          → JavaScript (또는 TypeScript)
+Do you want to use git for version control?  → Yes
+Do you want to deploy your application?      → No (일단 로컬에서 먼저 확인)">복사</button></span></div><div class="codehilite"><pre><span></span>What would you like to start with?          → &quot;Hello World&quot; Worker
+Which language do you want to use?          → JavaScript (또는 TypeScript)
+Do you want to use git for version control?  → Yes
+Do you want to deploy your application?      → No (일단 로컬에서 먼저 확인)
+</pre></div>
+</div>
+<p>생성이 끝나면 아래와 같은 구조가 만들어집니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">text</span><span class="code-actions"><button type="button" class="copy-btn" data-code="my-first-worker/
+├── src/
+│   └── index.js
+├── wrangler.jsonc
+├── package.json
+└── .gitignore">복사</button></span></div><div class="codehilite"><pre><span></span>my-first-worker/
+├── src/
+│   └── index.js
+├── wrangler.jsonc
+├── package.json
+└── .gitignore
+</pre></div>
+</div>
+<blockquote>
+<p>이 강의의 <a href="sample-worker.html"><code>sample-worker/</code></a> 디렉터리도 동일한 구조로 만들어져 있습니다.
+직접 새 프로젝트를 만들지 않고 그 폴더를 그대로 실습에 사용해도 됩니다.</p>
+</blockquote>
+<h2>3.2 핵심 파일 살펴보기</h2>
+<h3><code>src/index.js</code> — Worker 코드</h3>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">js</span><span class="code-actions"><button type="button" class="copy-btn" data-code="export default {
+  async fetch(request, env, ctx) {
+    return new Response(&quot;Hello World!&quot;);
+  },
+};">복사</button><button type="button" class="run-btn" data-code="export default {
+  async fetch(request, env, ctx) {
+    return new Response(&quot;Hello World!&quot;);
+  },
+};" data-compiler="https://online-compiler.edshin09.workers.dev/">▶ 컴파일러에서 실행</button></span></div><div class="codehilite"><pre><span></span><span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">async</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">request</span><span class="p">,</span><span class="w"> </span><span class="nx">env</span><span class="p">,</span><span class="w"> </span><span class="nx">ctx</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Response</span><span class="p">(</span><span class="s2">&quot;Hello World!&quot;</span><span class="p">);</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>모든 요청은 이 <code>fetch</code> 함수를 거칩니다. 지금은 어떤 요청이 오든 <code>"Hello World!"</code>라는 텍스트를 반환합니다.</p>
+<h3><code>wrangler.jsonc</code> — 설정 파일</h3>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">jsonc</span><span class="code-actions"><button type="button" class="copy-btn" data-code="{
+  &quot;$schema&quot;: &quot;node_modules/wrangler/config-schema.json&quot;,
+  &quot;name&quot;: &quot;my-first-worker&quot;,
+  &quot;main&quot;: &quot;src/index.js&quot;,
+  &quot;compatibility_date&quot;: &quot;2024-11-01&quot;
+}">복사</button></span></div><div class="codehilite"><pre><span></span>{
+  &quot;$schema&quot;: &quot;node_modules/wrangler/config-schema.json&quot;,
+  &quot;name&quot;: &quot;my-first-worker&quot;,
+  &quot;main&quot;: &quot;src/index.js&quot;,
+  &quot;compatibility_date&quot;: &quot;2024-11-01&quot;
+}
+</pre></div>
+</div>
+<ul>
+<li><code>name</code>: 배포될 Worker의 이름 (URL에도 사용됨: <code>my-first-worker.&lt;subdomain&gt;.workers.dev</code>)</li>
+<li><code>main</code>: 진입점 파일 경로</li>
+<li><code>compatibility_date</code>: Workers 런타임의 동작 기준일. 이 날짜 이후 추가된 런타임 변경사항이 적용됩니다.</li>
+</ul>
+<h2>3.3 코드 수정해보기</h2>
+<p><code>src/index.js</code>를 열어 아래처럼 바꿔봅시다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">js</span><span class="code-actions"><button type="button" class="copy-btn" data-code="export default {
+  async fetch(request, env, ctx) {
+    return new Response(&quot;안녕하세요, 저의 첫 Cloudflare Worker입니다!&quot;);
+  },
+};">복사</button><button type="button" class="run-btn" data-code="export default {
+  async fetch(request, env, ctx) {
+    return new Response(&quot;안녕하세요, 저의 첫 Cloudflare Worker입니다!&quot;);
+  },
+};" data-compiler="https://online-compiler.edshin09.workers.dev/">▶ 컴파일러에서 실행</button></span></div><div class="codehilite"><pre><span></span><span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">async</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">request</span><span class="p">,</span><span class="w"> </span><span class="nx">env</span><span class="p">,</span><span class="w"> </span><span class="nx">ctx</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Response</span><span class="p">(</span><span class="s2">&quot;안녕하세요, 저의 첫 Cloudflare Worker입니다!&quot;</span><span class="p">);</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>저장만 하면 됩니다. 실행은 다음 장에서 <code>wrangler dev</code>로 해봅니다.</p>
+<h2>참고 자료</h2>
+<ul>
+<li><a href="https://developers.cloudflare.com/workers/get-started/guide/">Get started guide</a></li>
+<li><a href="https://developers.cloudflare.com/workers/wrangler/configuration/">wrangler.jsonc 설정 레퍼런스</a></li>
+</ul>
+<p>➡️ <a href="04-local-development.html">다음: 로컬에서 개발하고 테스트하기</a>
+⬅️ <a href="02-environment-setup.html">이전: 개발 환경 준비하기</a></p>
+</article>
+</main>
+<footer class="study-footer">
+  <p>자료 출처: <a href="https://github.com/God-Lights/study/tree/Cloudflare" target="_blank" rel="noopener">God-Lights/study (Cloudflare 브랜치)</a></p>
+</footer>
+<script src="../study.js"></script>
+</body>
+</html>
