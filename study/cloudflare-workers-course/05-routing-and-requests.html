@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>5. 라우팅과 요청/응답 다루기 - GodLights Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../pygments.css">
+<link rel="stylesheet" href="../study.css">
+</head>
+<body>
+<header class="study-header">
+  <div class="study-header-inner">
+    <a class="brand" href="../index.html">GodLights Study</a>
+    <nav class="study-nav">
+      <a href="../../index.html">Home</a>
+      <a href="../cloudflare-workers-course/index.html">Cloudflare Workers 강의</a>
+      <a href="https://online-compiler.edshin09.workers.dev/" target="_blank" rel="noopener">온라인 컴파일러 열기 ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="study-main">
+<article class="markdown-body">
+<h1>5. 라우팅과 요청/응답 다루기</h1>
+<p>Worker는 결국 <strong>하나의 함수</strong>이기 때문에, 여러 URL 경로나 HTTP 메서드를 처리하려면 직접 분기 처리를 해야 합니다.</p>
+<h2>5.1 URL로 분기하기</h2>
+<p><code>Request.url</code>을 표준 <a href="https://developer.mozilla.org/ko/docs/Web/API/URL"><code>URL</code></a> 객체로 파싱해서 <code>pathname</code>을 확인합니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">js</span><span class="code-actions"><button type="button" class="copy-btn" data-code="export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    if (url.pathname === &quot;/&quot;) {
+      return new Response(&quot;홈페이지&quot;);
+    }
+
+    if (url.pathname === &quot;/api/hello&quot;) {
+      return Response.json({ message: &quot;Hello!&quot; });
+    }
+
+    return new Response(&quot;Not Found&quot;, { status: 404 });
+  },
+};">복사</button><button type="button" class="run-btn" data-code="export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    if (url.pathname === &quot;/&quot;) {
+      return new Response(&quot;홈페이지&quot;);
+    }
+
+    if (url.pathname === &quot;/api/hello&quot;) {
+      return Response.json({ message: &quot;Hello!&quot; });
+    }
+
+    return new Response(&quot;Not Found&quot;, { status: 404 });
+  },
+};" data-compiler="https://online-compiler.edshin09.workers.dev/">▶ 컴파일러에서 실행</button></span></div><div class="codehilite"><pre><span></span><span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">async</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">request</span><span class="p">,</span><span class="w"> </span><span class="nx">env</span><span class="p">,</span><span class="w"> </span><span class="nx">ctx</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">URL</span><span class="p">(</span><span class="nx">request</span><span class="p">.</span><span class="nx">url</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">url</span><span class="p">.</span><span class="nx">pathname</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">&quot;/&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Response</span><span class="p">(</span><span class="s2">&quot;홈페이지&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">url</span><span class="p">.</span><span class="nx">pathname</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">&quot;/api/hello&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">message</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Hello!&quot;</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Response</span><span class="p">(</span><span class="s2">&quot;Not Found&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="mf">404</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>이 강의의 <a href="sample-worker.html#src-index-js"><code>sample-worker/src/index.js</code></a>가 정확히 이 패턴으로 작성되어 있습니다.</p>
+<h2>5.2 HTTP 메서드로 분기하기</h2>
+<p><code>request.method</code>로 GET/POST/PUT/DELETE 등을 구분할 수 있습니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">js</span><span class="code-actions"><button type="button" class="copy-btn" data-code="export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    if (url.pathname === &quot;/api/items&quot;) {
+      if (request.method === &quot;GET&quot;) {
+        return Response.json({ items: [&quot;apple&quot;, &quot;banana&quot;] });
+      }
+      if (request.method === &quot;POST&quot;) {
+        const body = await request.json();
+        return Response.json({ created: body }, { status: 201 });
+      }
+      return new Response(&quot;Method Not Allowed&quot;, { status: 405 });
+    }
+
+    return new Response(&quot;Not Found&quot;, { status: 404 });
+  },
+};">복사</button><button type="button" class="run-btn" data-code="export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    if (url.pathname === &quot;/api/items&quot;) {
+      if (request.method === &quot;GET&quot;) {
+        return Response.json({ items: [&quot;apple&quot;, &quot;banana&quot;] });
+      }
+      if (request.method === &quot;POST&quot;) {
+        const body = await request.json();
+        return Response.json({ created: body }, { status: 201 });
+      }
+      return new Response(&quot;Method Not Allowed&quot;, { status: 405 });
+    }
+
+    return new Response(&quot;Not Found&quot;, { status: 404 });
+  },
+};" data-compiler="https://online-compiler.edshin09.workers.dev/">▶ 컴파일러에서 실행</button></span></div><div class="codehilite"><pre><span></span><span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">async</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">request</span><span class="p">,</span><span class="w"> </span><span class="nx">env</span><span class="p">,</span><span class="w"> </span><span class="nx">ctx</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">URL</span><span class="p">(</span><span class="nx">request</span><span class="p">.</span><span class="nx">url</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">url</span><span class="p">.</span><span class="nx">pathname</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">&quot;/api/items&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">request</span><span class="p">.</span><span class="nx">method</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">&quot;GET&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">items</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;apple&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;banana&quot;</span><span class="p">]</span><span class="w"> </span><span class="p">});</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">request</span><span class="p">.</span><span class="nx">method</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">&quot;POST&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">request</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">created</span><span class="o">:</span><span class="w"> </span><span class="nx">body</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="mf">201</span><span class="w"> </span><span class="p">});</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Response</span><span class="p">(</span><span class="s2">&quot;Method Not Allowed&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="mf">405</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Response</span><span class="p">(</span><span class="s2">&quot;Not Found&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="mf">404</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<h2>5.3 요청 본문(body) 읽기</h2>
+<p><code>Request</code>는 표준 <a href="https://developer.mozilla.org/ko/docs/Web/API/Request">Fetch API</a>를 따르므로 아래처럼 다양한 형태로 body를 읽을 수 있습니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">js</span><span class="code-actions"><button type="button" class="copy-btn" data-code="const json = await request.json();       // JSON body
+const text = await request.text();       // 순수 텍스트
+const formData = await request.formData(); // form-data">복사</button><button type="button" class="run-btn" data-code="const json = await request.json();       // JSON body
+const text = await request.text();       // 순수 텍스트
+const formData = await request.formData(); // form-data" data-compiler="https://online-compiler.edshin09.workers.dev/">▶ 컴파일러에서 실행</button></span></div><div class="codehilite"><pre><span></span><span class="kd">const</span><span class="w"> </span><span class="nx">json</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">request</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span><span class="w">       </span><span class="c1">// JSON body</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">request</span><span class="p">.</span><span class="nx">text</span><span class="p">();</span><span class="w">       </span><span class="c1">// 순수 텍스트</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">formData</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">request</span><span class="p">.</span><span class="nx">formData</span><span class="p">();</span><span class="w"> </span><span class="c1">// form-data</span>
+</pre></div>
+</div>
+<h2>5.4 응답(Response) 만들기</h2>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">js</span><span class="code-actions"><button type="button" class="copy-btn" data-code="// 텍스트 응답
+new Response(&quot;plain text&quot;);
+
+// JSON 응답 (Content-Type 자동 설정)
+Response.json({ ok: true });
+
+// 상태 코드와 헤더 지정
+new Response(&quot;Created&quot;, {
+  status: 201,
+  headers: { &quot;X-Custom-Header&quot;: &quot;value&quot; },
+});
+
+// 리다이렉트
+Response.redirect(&quot;https://example.com&quot;, 302);">복사</button><button type="button" class="run-btn" data-code="// 텍스트 응답
+new Response(&quot;plain text&quot;);
+
+// JSON 응답 (Content-Type 자동 설정)
+Response.json({ ok: true });
+
+// 상태 코드와 헤더 지정
+new Response(&quot;Created&quot;, {
+  status: 201,
+  headers: { &quot;X-Custom-Header&quot;: &quot;value&quot; },
+});
+
+// 리다이렉트
+Response.redirect(&quot;https://example.com&quot;, 302);" data-compiler="https://online-compiler.edshin09.workers.dev/">▶ 컴파일러에서 실행</button></span></div><div class="codehilite"><pre><span></span><span class="c1">// 텍스트 응답</span>
+<span class="ow">new</span><span class="w"> </span><span class="nx">Response</span><span class="p">(</span><span class="s2">&quot;plain text&quot;</span><span class="p">);</span>
+
+<span class="c1">// JSON 응답 (Content-Type 자동 설정)</span>
+<span class="nx">Response</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">ok</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">});</span>
+
+<span class="c1">// 상태 코드와 헤더 지정</span>
+<span class="ow">new</span><span class="w"> </span><span class="nx">Response</span><span class="p">(</span><span class="s2">&quot;Created&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="mf">201</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">headers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">&quot;X-Custom-Header&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;value&quot;</span><span class="w"> </span><span class="p">},</span>
+<span class="p">});</span>
+
+<span class="c1">// 리다이렉트</span>
+<span class="nx">Response</span><span class="p">.</span><span class="nx">redirect</span><span class="p">(</span><span class="s2">&quot;https://example.com&quot;</span><span class="p">,</span><span class="w"> </span><span class="mf">302</span><span class="p">);</span>
+</pre></div>
+</div>
+<h2>5.5 라우터 라이브러리를 쓰고 싶다면</h2>
+<p>프로젝트가 커지면 직접 if문으로 분기하는 대신 경량 라우터를 쓰는 것도 좋은 선택입니다. Workers 생태계에서 널리 쓰이는 라이브러리:</p>
+<ul>
+<li><a href="https://hono.dev/">Hono</a> — Express와 비슷한 API를 제공하는 초경량 웹 프레임워크, Workers를 1급으로 지원</li>
+<li><a href="https://github.com/kwhitley/itty-router">itty-router</a> — 아주 가벼운 라우터</li>
+</ul>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">js</span><span class="code-actions"><button type="button" class="copy-btn" data-code="// Hono 예시
+import { Hono } from &quot;hono&quot;;
+
+const app = new Hono();
+app.get(&quot;/&quot;, (c) =&gt; c.text(&quot;홈페이지&quot;));
+app.get(&quot;/api/hello&quot;, (c) =&gt; c.json({ message: &quot;Hello!&quot; }));
+
+export default app;">복사</button><button type="button" class="run-btn" data-code="// Hono 예시
+import { Hono } from &quot;hono&quot;;
+
+const app = new Hono();
+app.get(&quot;/&quot;, (c) =&gt; c.text(&quot;홈페이지&quot;));
+app.get(&quot;/api/hello&quot;, (c) =&gt; c.json({ message: &quot;Hello!&quot; }));
+
+export default app;" data-compiler="https://online-compiler.edshin09.workers.dev/">▶ 컴파일러에서 실행</button></span></div><div class="codehilite"><pre><span></span><span class="c1">// Hono 예시</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Hono</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">&quot;hono&quot;</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Hono</span><span class="p">();</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">c</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">text</span><span class="p">(</span><span class="s2">&quot;홈페이지&quot;</span><span class="p">));</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">&quot;/api/hello&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">c</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">message</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Hello!&quot;</span><span class="w"> </span><span class="p">}));</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">app</span><span class="p">;</span>
+</pre></div>
+</div>
+<h2>참고 자료</h2>
+<ul>
+<li><a href="https://developers.cloudflare.com/workers/runtime-apis/request/">Request 객체 레퍼런스</a></li>
+<li><a href="https://developers.cloudflare.com/workers/runtime-apis/response/">Response 객체 레퍼런스</a></li>
+<li><a href="https://hono.dev/">Hono 공식 문서</a></li>
+</ul>
+<p>➡️ <a href="06-environment-variables-and-secrets.html">다음: 환경 변수와 시크릿</a>
+⬅️ <a href="04-local-development.html">이전: 로컬에서 개발하고 테스트하기</a></p>
+</article>
+</main>
+<footer class="study-footer">
+  <p>자료 출처: <a href="https://github.com/God-Lights/study/tree/Cloudflare" target="_blank" rel="noopener">God-Lights/study (Cloudflare 브랜치)</a></p>
+</footer>
+<script src="../study.js"></script>
+</body>
+</html>

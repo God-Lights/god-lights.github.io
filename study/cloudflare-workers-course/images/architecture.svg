@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="380" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="450" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1f2937">Cloudflare Workers 요청 처리 흐름</text>
+
+  <!-- Client -->
+  <rect x="20" y="150" width="140" height="80" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="90" y="185" text-anchor="middle" font-size="14" fill="#1e1b4b">사용자</text>
+  <text x="90" y="205" text-anchor="middle" font-size="14" fill="#1e1b4b">(브라우저 / 앱)</text>
+
+  <!-- Edge network box -->
+  <rect x="230" y="70" width="440" height="240" rx="14" fill="#fff7ed" stroke="#f97316" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="450" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">Cloudflare 전 세계 엣지 네트워크</text>
+
+  <!-- Worker -->
+  <rect x="270" y="150" width="150" height="80" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="345" y="185" text-anchor="middle" font-size="14" fill="#78350f">Worker</text>
+  <text x="345" y="205" text-anchor="middle" font-size="12" fill="#78350f">(fetch handler)</text>
+
+  <!-- KV -->
+  <rect x="470" y="100" width="150" height="60" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="545" y="135" text-anchor="middle" font-size="13" fill="#14532d">Workers KV</text>
+
+  <!-- Origin -->
+  <rect x="470" y="220" width="150" height="60" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="545" y="255" text-anchor="middle" font-size="13" fill="#1e3a8a">오리진 서버 / API</text>
+
+  <!-- Response -->
+  <rect x="740" y="150" width="140" height="80" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="810" y="185" text-anchor="middle" font-size="14" fill="#1e1b4b">응답</text>
+  <text x="810" y="205" text-anchor="middle" font-size="12" fill="#1e1b4b">(Response)</text>
+
+  <!-- Arrows -->
+  <line x1="160" y1="190" x2="265" y2="190" stroke="#4b5563" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="420" y1="180" x2="465" y2="140" stroke="#4b5563" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="420" y1="200" x2="465" y2="245" stroke="#4b5563" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="620" y1="190" x2="735" y2="190" stroke="#4b5563" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="345" y="335" text-anchor="middle" font-size="12" fill="#6b7280">사용자와 가장 가까운 엣지에서 Worker가 실행되어 지연 시간을 최소화합니다.</text>
+</svg>

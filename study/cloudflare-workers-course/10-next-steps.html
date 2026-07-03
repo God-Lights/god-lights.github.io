@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>10. 다음 단계 &amp; 참고 자료 - GodLights Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../pygments.css">
+<link rel="stylesheet" href="../study.css">
+</head>
+<body>
+<header class="study-header">
+  <div class="study-header-inner">
+    <a class="brand" href="../index.html">GodLights Study</a>
+    <nav class="study-nav">
+      <a href="../../index.html">Home</a>
+      <a href="../cloudflare-workers-course/index.html">Cloudflare Workers 강의</a>
+      <a href="https://online-compiler.edshin09.workers.dev/" target="_blank" rel="noopener">온라인 컴파일러 열기 ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="study-main">
+<article class="markdown-body">
+<h1>10. 다음 단계 &amp; 참고 자료</h1>
+<p>축하합니다! 여기까지 따라오셨다면 다음을 할 수 있게 되었습니다.</p>
+<ul>
+<li>Cloudflare Workers가 무엇이고 어떻게 동작하는지 이해</li>
+<li><code>wrangler</code>로 프로젝트를 만들고 로컬에서 개발/테스트</li>
+<li><code>fetch</code> 핸들러로 라우팅, 요청/응답 처리</li>
+<li>환경 변수, 시크릿, Workers KV 사용</li>
+<li>실제 엣지 네트워크에 배포하고 커스텀 도메인 연결</li>
+</ul>
+<h2>더 깊이 파보기</h2>
+<ul>
+<li><strong><a href="https://developers.cloudflare.com/durable-objects/">Durable Objects</a></strong> — 강한 일관성이 필요한 상태(예: 실시간 채팅방, WebSocket 세션)를 다룰 때</li>
+<li><strong><a href="https://developers.cloudflare.com/d1/">D1</a></strong> — Workers용 SQLite 기반 관계형 데이터베이스</li>
+<li><strong><a href="https://developers.cloudflare.com/r2/">R2</a></strong> — S3 호환 오브젝트 스토리지 (이그레스 비용 없음)</li>
+<li><strong><a href="https://developers.cloudflare.com/queues/">Queues</a></strong> — Worker 간 비동기 메시지 큐</li>
+<li><strong><a href="https://developers.cloudflare.com/workers/configuration/cron-triggers/">Cron Triggers</a></strong> — 정해진 시간에 Worker를 실행 (배치 작업)</li>
+<li><strong><a href="https://developers.cloudflare.com/workers-ai/">Workers AI</a></strong> — 엣지에서 바로 LLM/이미지 모델 추론 실행</li>
+<li><strong><a href="https://hono.dev/">Hono</a></strong> — Workers를 1급으로 지원하는 초경량 웹 프레임워크</li>
+</ul>
+<h2>추천 학습 경로</h2>
+<ol>
+<li>이 강의의 <code>sample-worker</code>를 직접 수정해가며 새로운 라우트를 추가해보기</li>
+<li>D1을 붙여서 간단한 Todo API 만들어보기</li>
+<li>Hono로 프로젝트를 리팩터링해보기</li>
+<li>Durable Objects로 실시간 카운터나 채팅방 만들어보기</li>
+<li>GitHub Actions로 <code>wrangler deploy</code>를 자동화하는 CI/CD 구성해보기</li>
+</ol>
+<h2>공식 참고 자료 모음</h2>
+<ul>
+<li><a href="https://developers.cloudflare.com/workers/">Cloudflare Workers 공식 문서</a></li>
+<li><a href="https://developers.cloudflare.com/workers/examples/">Workers 예제 모음</a></li>
+<li><a href="https://developers.cloudflare.com/workers/wrangler/commands/">wrangler 명령어 전체 목록</a></li>
+<li><a href="https://discord.cloudflare.com/">Cloudflare Discord 커뮤니티</a></li>
+<li><a href="https://github.com/cloudflare/workers-sdk">Cloudflare Workers GitHub</a></li>
+</ul>
+<p>⬅️ <a href="09-custom-domains.html">이전: 커스텀 도메인 연결하기</a>
+⬅️ <a href="index.html">처음으로: 강의 목차</a></p>
+</article>
+</main>
+<footer class="study-footer">
+  <p>자료 출처: <a href="https://github.com/God-Lights/study/tree/Cloudflare" target="_blank" rel="noopener">God-Lights/study (Cloudflare 브랜치)</a></p>
+</footer>
+<script src="../study.js"></script>
+</body>
+</html>

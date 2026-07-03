@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>강의 목차 - GodLights Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../pygments.css">
+<link rel="stylesheet" href="../study.css">
+</head>
+<body>
+<header class="study-header">
+  <div class="study-header-inner">
+    <a class="brand" href="../index.html">GodLights Study</a>
+    <nav class="study-nav">
+      <a href="../../index.html">Home</a>
+      <a href="../cloudflare-workers-course/index.html">Cloudflare Workers 강의</a>
+      <a href="https://online-compiler.edshin09.workers.dev/" target="_blank" rel="noopener">온라인 컴파일러 열기 ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="study-main">
+<article class="markdown-body">
+<h1>Cloudflare Workers 만들고 실행하기 강의</h1>
+<p>Cloudflare Workers를 처음 접하는 개발자를 위한 실습 중심 강의입니다.
+Workers가 무엇인지부터, 로컬에서 개발하고 실제로 배포하기까지 전 과정을 다룹니다.</p>
+<h2>목차</h2>
+<ol>
+<li><a href="01-introduction.html">Cloudflare Workers란?</a></li>
+<li><a href="02-environment-setup.html">개발 환경 준비하기</a></li>
+<li><a href="03-first-worker.html">첫 Worker 만들기</a></li>
+<li><a href="04-local-development.html">로컬에서 개발하고 테스트하기</a></li>
+<li><a href="05-routing-and-requests.html">라우팅과 요청/응답 다루기</a></li>
+<li><a href="06-environment-variables-and-secrets.html">환경 변수와 시크릿</a></li>
+<li><a href="07-kv-storage.html">Workers KV로 데이터 저장하기</a></li>
+<li><a href="08-deployment.html">실제로 배포하기</a></li>
+<li><a href="09-custom-domains.html">커스텀 도메인 연결하기</a></li>
+<li><a href="10-next-steps.html">다음 단계 &amp; 참고 자료</a></li>
+</ol>
+<h2>실습 코드</h2>
+<p><a href="sample-worker.html"><code>sample-worker/</code></a> 디렉터리에 이 강의에서 다루는 예제 코드가 모두 들어 있습니다.
+아래 명령으로 바로 로컬에서 실행해볼 수 있습니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="cd cloudflare-workers-course/sample-worker
+npm install
+npm run dev">복사</button></span></div><div class="codehilite"><pre><span></span><span class="nb">cd</span><span class="w"> </span>cloudflare-workers-course/sample-worker
+npm<span class="w"> </span>install
+npm<span class="w"> </span>run<span class="w"> </span>dev
+</pre></div>
+</div>
+<p>브라우저에서 <code>http://localhost:8787</code> 에 접속하면 됩니다.</p>
+<h2>이 강의에서 배우는 것</h2>
+<ul>
+<li>Cloudflare Workers의 동작 원리와 아키텍처</li>
+<li><code>wrangler</code> CLI로 프로젝트를 만들고 로컬에서 실행하는 방법</li>
+<li><code>fetch(request, env, ctx)</code> 핸들러로 라우팅과 API를 만드는 방법</li>
+<li>환경 변수, 시크릿, Workers KV를 사용하는 방법</li>
+<li><code>wrangler deploy</code>로 전 세계 엣지에 배포하는 방법</li>
+<li>커스텀 도메인을 연결하는 방법</li>
+</ul>
+</article>
+</main>
+<footer class="study-footer">
+  <p>자료 출처: <a href="https://github.com/God-Lights/study/tree/Cloudflare" target="_blank" rel="noopener">God-Lights/study (Cloudflare 브랜치)</a></p>
+</footer>
+<script src="../study.js"></script>
+</body>
+</html>

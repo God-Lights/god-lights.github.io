@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>4. 로컬에서 개발하고 테스트하기 - GodLights Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../pygments.css">
+<link rel="stylesheet" href="../study.css">
+</head>
+<body>
+<header class="study-header">
+  <div class="study-header-inner">
+    <a class="brand" href="../index.html">GodLights Study</a>
+    <nav class="study-nav">
+      <a href="../../index.html">Home</a>
+      <a href="../cloudflare-workers-course/index.html">Cloudflare Workers 강의</a>
+      <a href="https://online-compiler.edshin09.workers.dev/" target="_blank" rel="noopener">온라인 컴파일러 열기 ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="study-main">
+<article class="markdown-body">
+<h1>4. 로컬에서 개발하고 테스트하기</h1>
+<p>Cloudflare Workers는 배포 전에 <strong>완전히 로컬에서</strong> 실행하고 테스트할 수 있습니다. 실제 엣지와 거의 동일한 런타임(Workers Runtime, <code>workerd</code>)을 로컬에서 그대로 재현하기 때문에 배포 후 동작 차이가 거의 없습니다.</p>
+<h2>4.1 로컬 개발 서버 실행</h2>
+<p>이 강의의 샘플 프로젝트로 실습해봅시다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="cd cloudflare-workers-course/sample-worker
+npm install
+npm run dev">복사</button></span></div><div class="codehilite"><pre><span></span><span class="nb">cd</span><span class="w"> </span>cloudflare-workers-course/sample-worker
+npm<span class="w"> </span>install
+npm<span class="w"> </span>run<span class="w"> </span>dev
+</pre></div>
+</div>
+<p><code>npm run dev</code>는 내부적으로 <code>wrangler dev</code>를 실행합니다. 성공하면 다음과 같은 로그가 보입니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">text</span><span class="code-actions"><button type="button" class="copy-btn" data-code=" ⛅️ wrangler 4.x.x
+────────────────────
+Your Worker has access to the following bindings:
+Binding                                             Resource               Mode
+env.VISITS_KV (REPLACE_WITH_YOUR_KV_NAMESPACE_ID)   KV Namespace           local
+env.GREETING (&quot;Hello&quot;)                              Environment Variable   local
+
+⎔ Starting local server...
+[wrangler:info] Ready on http://localhost:8787">복사</button></span></div><div class="codehilite"><pre><span></span> ⛅️ wrangler 4.x.x
+────────────────────
+Your Worker has access to the following bindings:
+Binding                                             Resource               Mode
+env.VISITS_KV (REPLACE_WITH_YOUR_KV_NAMESPACE_ID)   KV Namespace           local
+env.GREETING (&quot;Hello&quot;)                              Environment Variable   local
+
+⎔ Starting local server...
+[wrangler:info] Ready on http://localhost:8787
+</pre></div>
+</div>
+<h2>4.2 브라우저 / curl로 테스트하기</h2>
+<p>브라우저에서 <code>http://localhost:8787</code>에 접속하면 아래처럼 간단한 홈페이지가 나옵니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">text</span><span class="code-actions"><button type="button" class="copy-btn" data-code="GET /             -&gt; 홈페이지 (HTML)
+GET /api/hello    -&gt; {&quot;message&quot;:&quot;Hello, Cloudflare Workers!&quot;,&quot;timestamp&quot;:&quot;...&quot;}
+GET /api/visits   -&gt; {&quot;visits&quot;:1}  (호출할 때마다 1씩 증가, KV에 저장)">복사</button></span></div><div class="codehilite"><pre><span></span>GET /             -&gt; 홈페이지 (HTML)
+GET /api/hello    -&gt; {&quot;message&quot;:&quot;Hello, Cloudflare Workers!&quot;,&quot;timestamp&quot;:&quot;...&quot;}
+GET /api/visits   -&gt; {&quot;visits&quot;:1}  (호출할 때마다 1씩 증가, KV에 저장)
+</pre></div>
+</div>
+<p>터미널에서 curl로도 확인할 수 있습니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="curl http://localhost:8787/api/hello
+curl http://localhost:8787/api/visits
+curl http://localhost:8787/api/visits   # 다시 호출하면 visits가 2로 증가">복사</button></span></div><div class="codehilite"><pre><span></span>curl<span class="w"> </span>http://localhost:8787/api/hello
+curl<span class="w"> </span>http://localhost:8787/api/visits
+curl<span class="w"> </span>http://localhost:8787/api/visits<span class="w">   </span><span class="c1"># 다시 호출하면 visits가 2로 증가</span>
+</pre></div>
+</div>
+<h2>4.3 자동 리로드</h2>
+<p><code>wrangler dev</code>가 실행 중인 상태에서 <code>src/index.js</code>를 수정하고 저장하면, 서버가 자동으로 변경 사항을 감지해서 다시 로드합니다. 브라우저를 새로고침만 하면 바로 반영된 결과를 볼 수 있습니다.</p>
+<h2>4.4 로컬 vs 원격(remote) 모드</h2>
+<p>기본적으로 <code>wrangler dev</code>는 <strong>로컬 모드</strong>로 동작합니다. KV, 환경 변수 등이 모두 로컬 시뮬레이션으로 처리되어 실제 Cloudflare 리소스를 건드리지 않습니다.</p>
+<p>실제 Cloudflare 엣지에 연결해서 테스트하고 싶다면 <code>--remote</code> 플래그를 사용합니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="npx wrangler dev --remote">복사</button></span></div><div class="codehilite"><pre><span></span>npx<span class="w"> </span>wrangler<span class="w"> </span>dev<span class="w"> </span>--remote
+</pre></div>
+</div>
+<blockquote>
+<p>실습을 진행할 때는 대부분 로컬 모드로 충분합니다. 로그인이나 실제 리소스 생성 없이도 대부분의 기능을 확인할 수 있습니다.</p>
+</blockquote>
+<h2>참고 자료</h2>
+<ul>
+<li><a href="https://developers.cloudflare.com/workers/wrangler/commands/#dev">wrangler dev 명령 레퍼런스</a></li>
+<li><a href="https://developers.cloudflare.com/workers/development-testing/">로컬 개발 가이드</a></li>
+</ul>
+<p>➡️ <a href="05-routing-and-requests.html">다음: 라우팅과 요청/응답 다루기</a>
+⬅️ <a href="03-first-worker.html">이전: 첫 Worker 만들기</a></p>
+</article>
+</main>
+<footer class="study-footer">
+  <p>자료 출처: <a href="https://github.com/God-Lights/study/tree/Cloudflare" target="_blank" rel="noopener">God-Lights/study (Cloudflare 브랜치)</a></p>
+</footer>
+<script src="../study.js"></script>
+</body>
+</html>

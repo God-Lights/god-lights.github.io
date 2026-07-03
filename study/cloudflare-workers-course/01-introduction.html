@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>1. Cloudflare Workers란? - GodLights Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../pygments.css">
+<link rel="stylesheet" href="../study.css">
+</head>
+<body>
+<header class="study-header">
+  <div class="study-header-inner">
+    <a class="brand" href="../index.html">GodLights Study</a>
+    <nav class="study-nav">
+      <a href="../../index.html">Home</a>
+      <a href="../cloudflare-workers-course/index.html">Cloudflare Workers 강의</a>
+      <a href="https://online-compiler.edshin09.workers.dev/" target="_blank" rel="noopener">온라인 컴파일러 열기 ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="study-main">
+<article class="markdown-body">
+<h1>1. Cloudflare Workers란?</h1>
+<h2>한 줄 요약</h2>
+<p><strong>Cloudflare Workers</strong>는 여러분의 코드를 서버를 직접 관리하지 않고도 전 세계 Cloudflare 엣지 네트워크(300개 이상의 도시)에서 실행해주는 서버리스 플랫폼입니다.</p>
+<p>일반적인 서버는 특정 리전(예: 서울, 도쿄) 한 곳에 있고, 전 세계 사용자가 그 한 곳으로 요청을 보냅니다.
+반면 Worker는 <strong>사용자와 가장 가까운 엣지 서버</strong>에서 실행되기 때문에 지연 시간(latency)이 매우 짧습니다.</p>
+<p><img alt="Cloudflare Workers 아키텍처" src="images/architecture.svg" /></p>
+<h2>왜 Workers를 쓸까?</h2>
+<ul>
+<li><strong>낮은 지연 시간</strong>: 요청이 가장 가까운 위치에서 처리됩니다.</li>
+<li><strong>콜드 스타트가 거의 없음</strong>: V8 isolate 기반이라 컨테이너/VM보다 훨씬 빠르게 뜹니다.</li>
+<li><strong>서버 관리 불필요</strong>: 인프라, 스케일링, 패치를 신경 쓸 필요가 없습니다.</li>
+<li><strong>저렴한 시작 비용</strong>: 무료 티어로 하루 10만 요청까지 사용할 수 있습니다.</li>
+<li><strong>다양한 활용처</strong>: API 서버, 리버스 프록시, A/B 테스트, 이미지 리사이징, 인증 처리, 풀스택 앱(SSR) 등</li>
+</ul>
+<h2>어떻게 동작하나?</h2>
+<p>Worker 코드는 하나의 진입점을 가집니다: <code>fetch</code> 핸들러입니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">js</span><span class="code-actions"><button type="button" class="copy-btn" data-code="export default {
+  async fetch(request, env, ctx) {
+    return new Response(&quot;Hello World!&quot;);
+  },
+};">복사</button><button type="button" class="run-btn" data-code="export default {
+  async fetch(request, env, ctx) {
+    return new Response(&quot;Hello World!&quot;);
+  },
+};" data-compiler="https://online-compiler.edshin09.workers.dev/">▶ 컴파일러에서 실행</button></span></div><div class="codehilite"><pre><span></span><span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">async</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">request</span><span class="p">,</span><span class="w"> </span><span class="nx">env</span><span class="p">,</span><span class="w"> </span><span class="nx">ctx</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Response</span><span class="p">(</span><span class="s2">&quot;Hello World!&quot;</span><span class="p">);</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<ul>
+<li><code>request</code>: 들어온 HTTP 요청 (표준 <a href="https://developer.mozilla.org/ko/docs/Web/API/Request">Fetch API</a>의 <code>Request</code> 객체)</li>
+<li><code>env</code>: 환경 변수, 시크릿, KV/D1 같은 바인딩이 들어 있는 객체</li>
+<li><code>ctx</code>: <code>waitUntil()</code> 같은 실행 컨텍스트 제어 메서드를 제공</li>
+</ul>
+<p>요청이 들어오면 Cloudflare가 이 함수를 실행하고, 반환된 <code>Response</code>를 그대로 사용자에게 돌려줍니다.</p>
+<p><img alt="요청 처리 흐름" src="images/request-lifecycle.svg" /></p>
+<h2>Workers vs 전통적인 서버</h2>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>전통적인 서버 (예: EC2, VM)</th>
+<th>Cloudflare Workers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>실행 위치</td>
+<td>특정 리전 1곳</td>
+<td>전 세계 엣지 (300+ 도시)</td>
+</tr>
+<tr>
+<td>콜드 스타트</td>
+<td>수백ms ~ 수초 (컨테이너 기준)</td>
+<td>수 ms 이하 (V8 isolate)</td>
+</tr>
+<tr>
+<td>스케일링</td>
+<td>직접 설정 필요</td>
+<td>자동</td>
+</tr>
+<tr>
+<td>과금 방식</td>
+<td>서버 가동 시간</td>
+<td>요청 수 / CPU 시간</td>
+</tr>
+<tr>
+<td>런타임</td>
+<td>Node.js, Python 등 자유</td>
+<td>V8 isolate (Web 표준 API 기반)</td>
+</tr>
+</tbody>
+</table>
+<h2>참고 자료</h2>
+<ul>
+<li><a href="https://developers.cloudflare.com/workers/">Cloudflare Workers 공식 문서</a></li>
+<li><a href="https://developers.cloudflare.com/workers/reference/how-workers-works/">Workers 동작 원리 설명</a></li>
+</ul>
+<p>다음 장에서는 실습을 위한 개발 환경을 준비합니다.</p>
+<p>➡️ <a href="02-environment-setup.html">다음: 개발 환경 준비하기</a></p>
+</article>
+</main>
+<footer class="study-footer">
+  <p>자료 출처: <a href="https://github.com/God-Lights/study/tree/Cloudflare" target="_blank" rel="noopener">God-Lights/study (Cloudflare 브랜치)</a></p>
+</footer>
+<script src="../study.js"></script>
+</body>
+</html>

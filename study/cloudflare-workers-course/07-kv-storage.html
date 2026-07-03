@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>7. Workers KV로 데이터 저장하기 - GodLights Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../pygments.css">
+<link rel="stylesheet" href="../study.css">
+</head>
+<body>
+<header class="study-header">
+  <div class="study-header-inner">
+    <a class="brand" href="../index.html">GodLights Study</a>
+    <nav class="study-nav">
+      <a href="../../index.html">Home</a>
+      <a href="../cloudflare-workers-course/index.html">Cloudflare Workers 강의</a>
+      <a href="https://online-compiler.edshin09.workers.dev/" target="_blank" rel="noopener">온라인 컴파일러 열기 ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="study-main">
+<article class="markdown-body">
+<h1>7. Workers KV로 데이터 저장하기</h1>
+<p>Worker는 요청이 끝나면 상태가 사라지는 stateless 함수입니다. 데이터를 저장하려면 <strong>Workers KV</strong>(전역 분산 key-value 스토어) 같은 외부 저장소가 필요합니다.</p>
+<h2>7.1 KV 네임스페이스 만들기</h2>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="npx wrangler kv namespace create VISITS_KV">복사</button></span></div><div class="codehilite"><pre><span></span>npx<span class="w"> </span>wrangler<span class="w"> </span>kv<span class="w"> </span>namespace<span class="w"> </span>create<span class="w"> </span>VISITS_KV
+</pre></div>
+</div>
+<p>실행하면 아래와 같은 출력이 나오고, <code>id</code> 값을 <code>wrangler.jsonc</code>에 넣으라고 안내해줍니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">text</span><span class="code-actions"><button type="button" class="copy-btn" data-code="🌀 Creating namespace with title &quot;cloudflare-workers-course-sample-VISITS_KV&quot;
+✨ Success!
+Add the following to your configuration file:
+{
+  &quot;kv_namespaces&quot;: [
+    {
+      &quot;binding&quot;: &quot;VISITS_KV&quot;,
+      &quot;id&quot;: &quot;abcd1234....&quot;
+    }
+  ]
+}">복사</button></span></div><div class="codehilite"><pre><span></span>🌀 Creating namespace with title &quot;cloudflare-workers-course-sample-VISITS_KV&quot;
+✨ Success!
+Add the following to your configuration file:
+{
+  &quot;kv_namespaces&quot;: [
+    {
+      &quot;binding&quot;: &quot;VISITS_KV&quot;,
+      &quot;id&quot;: &quot;abcd1234....&quot;
+    }
+  ]
+}
+</pre></div>
+</div>
+<h2>7.2 wrangler.jsonc에 바인딩 추가</h2>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">jsonc</span><span class="code-actions"><button type="button" class="copy-btn" data-code="{
+  &quot;name&quot;: &quot;cloudflare-workers-course-sample&quot;,
+  &quot;main&quot;: &quot;src/index.js&quot;,
+  &quot;compatibility_date&quot;: &quot;2024-11-01&quot;,
+  &quot;kv_namespaces&quot;: [
+    {
+      &quot;binding&quot;: &quot;VISITS_KV&quot;,
+      &quot;id&quot;: &quot;abcd1234....&quot;
+    }
+  ]
+}">복사</button></span></div><div class="codehilite"><pre><span></span>{
+  &quot;name&quot;: &quot;cloudflare-workers-course-sample&quot;,
+  &quot;main&quot;: &quot;src/index.js&quot;,
+  &quot;compatibility_date&quot;: &quot;2024-11-01&quot;,
+  &quot;kv_namespaces&quot;: [
+    {
+      &quot;binding&quot;: &quot;VISITS_KV&quot;,
+      &quot;id&quot;: &quot;abcd1234....&quot;
+    }
+  ]
+}
+</pre></div>
+</div>
+<p>이 강의의 <a href="sample-worker.html#wrangler-jsonc"><code>sample-worker/wrangler.jsonc</code></a>에는 자리표시자(placeholder) id가 들어 있습니다. 실제로 배포하려면 위 명령으로 직접 발급받은 id로 교체해야 합니다. (로컬 개발 시에는 placeholder 그대로 두어도 로컬 시뮬레이션 KV로 동작합니다.)</p>
+<h2>7.3 코드에서 KV 사용하기</h2>
+<p><code>env.&lt;BINDING_NAME&gt;</code>으로 접근하며, 세 가지 기본 메서드를 사용합니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">js</span><span class="code-actions"><button type="button" class="copy-btn" data-code="await env.VISITS_KV.put(&quot;key&quot;, &quot;value&quot;);     // 쓰기
+const value = await env.VISITS_KV.get(&quot;key&quot;); // 읽기 (없으면 null)
+await env.VISITS_KV.delete(&quot;key&quot;);            // 삭제">복사</button><button type="button" class="run-btn" data-code="await env.VISITS_KV.put(&quot;key&quot;, &quot;value&quot;);     // 쓰기
+const value = await env.VISITS_KV.get(&quot;key&quot;); // 읽기 (없으면 null)
+await env.VISITS_KV.delete(&quot;key&quot;);            // 삭제" data-compiler="https://online-compiler.edshin09.workers.dev/">▶ 컴파일러에서 실행</button></span></div><div class="codehilite"><pre><span></span><span class="k">await</span><span class="w"> </span><span class="nx">env</span><span class="p">.</span><span class="nx">VISITS_KV</span><span class="p">.</span><span class="nx">put</span><span class="p">(</span><span class="s2">&quot;key&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;value&quot;</span><span class="p">);</span><span class="w">     </span><span class="c1">// 쓰기</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">env</span><span class="p">.</span><span class="nx">VISITS_KV</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">&quot;key&quot;</span><span class="p">);</span><span class="w"> </span><span class="c1">// 읽기 (없으면 null)</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">env</span><span class="p">.</span><span class="nx">VISITS_KV</span><span class="p">.</span><span class="ow">delete</span><span class="p">(</span><span class="s2">&quot;key&quot;</span><span class="p">);</span><span class="w">            </span><span class="c1">// 삭제</span>
+</pre></div>
+</div>
+<p>이 강의의 샘플 프로젝트에는 방문 횟수를 세는 예제가 들어 있습니다. (<a href="sample-worker.html#src-index-js"><code>sample-worker/src/index.js</code></a> 의 <code>handleVisits</code> 함수)</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">js</span><span class="code-actions"><button type="button" class="copy-btn" data-code="async function handleVisits(env) {
+  const current = await env.VISITS_KV.get(&quot;count&quot;);
+  const next = (Number(current) || 0) + 1;
+  await env.VISITS_KV.put(&quot;count&quot;, String(next));
+
+  return Response.json({ visits: next });
+}">복사</button><button type="button" class="run-btn" data-code="async function handleVisits(env) {
+  const current = await env.VISITS_KV.get(&quot;count&quot;);
+  const next = (Number(current) || 0) + 1;
+  await env.VISITS_KV.put(&quot;count&quot;, String(next));
+
+  return Response.json({ visits: next });
+}" data-compiler="https://online-compiler.edshin09.workers.dev/">▶ 컴파일러에서 실행</button></span></div><div class="codehilite"><pre><span></span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">handleVisits</span><span class="p">(</span><span class="nx">env</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">env</span><span class="p">.</span><span class="nx">VISITS_KV</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">&quot;count&quot;</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nb">Number</span><span class="p">(</span><span class="nx">current</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">;</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">env</span><span class="p">.</span><span class="nx">VISITS_KV</span><span class="p">.</span><span class="nx">put</span><span class="p">(</span><span class="s2">&quot;count&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">next</span><span class="p">));</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">visits</span><span class="o">:</span><span class="w"> </span><span class="nx">next</span><span class="w"> </span><span class="p">});</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><code>/api/visits</code>를 호출할 때마다 <code>count</code> 값을 읽어서 1 증가시키고 다시 저장합니다.</p>
+<h2>7.4 직접 실행해보기</h2>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="cd cloudflare-workers-course/sample-worker
+npm install
+npm run dev">복사</button></span></div><div class="codehilite"><pre><span></span><span class="nb">cd</span><span class="w"> </span>cloudflare-workers-course/sample-worker
+npm<span class="w"> </span>install
+npm<span class="w"> </span>run<span class="w"> </span>dev
+</pre></div>
+</div>
+<p>다른 터미널에서:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="curl http://localhost:8787/api/visits   # {&quot;visits&quot;:1}
+curl http://localhost:8787/api/visits   # {&quot;visits&quot;:2}
+curl http://localhost:8787/api/visits   # {&quot;visits&quot;:3}">복사</button></span></div><div class="codehilite"><pre><span></span>curl<span class="w"> </span>http://localhost:8787/api/visits<span class="w">   </span><span class="c1"># {&quot;visits&quot;:1}</span>
+curl<span class="w"> </span>http://localhost:8787/api/visits<span class="w">   </span><span class="c1"># {&quot;visits&quot;:2}</span>
+curl<span class="w"> </span>http://localhost:8787/api/visits<span class="w">   </span><span class="c1"># {&quot;visits&quot;:3}</span>
+</pre></div>
+</div>
+<p>호출할 때마다 숫자가 증가하는 것을 확인할 수 있습니다. (로컬 모드에서는 값이 <code>.wrangler</code> 폴더에 저장되어 개발 서버를 재시작해도 유지됩니다.)</p>
+<h2>7.5 KV 사용 시 알아둘 점</h2>
+<ul>
+<li>KV는 <strong>최종적 일관성(eventually consistent)</strong>을 가진 저장소입니다. 한 리전에서 쓴 값이 다른 리전에서 즉시 보이지 않을 수 있습니다.</li>
+<li>초당 수천 회 이상의 잦은 쓰기가 필요한 카운터라면 KV보다 <a href="https://developers.cloudflare.com/durable-objects/">Durable Objects</a>가 더 적합합니다.</li>
+<li>관계형 데이터가 필요하다면 <a href="https://developers.cloudflare.com/d1/">D1</a>(SQLite 기반) 사용을 고려하세요.</li>
+</ul>
+<h2>참고 자료</h2>
+<ul>
+<li><a href="https://developers.cloudflare.com/kv/">Workers KV 공식 문서</a></li>
+<li><a href="https://developers.cloudflare.com/kv/api/">KV API 레퍼런스</a></li>
+</ul>
+<p>➡️ <a href="08-deployment.html">다음: 실제로 배포하기</a>
+⬅️ <a href="06-environment-variables-and-secrets.html">이전: 환경 변수와 시크릿</a></p>
+</article>
+</main>
+<footer class="study-footer">
+  <p>자료 출처: <a href="https://github.com/God-Lights/study/tree/Cloudflare" target="_blank" rel="noopener">God-Lights/study (Cloudflare 브랜치)</a></p>
+</footer>
+<script src="../study.js"></script>
+</body>
+</html>

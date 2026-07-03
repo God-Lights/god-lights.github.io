@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>실습 코드: sample-worker - GodLights Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../pygments.css">
+<link rel="stylesheet" href="../study.css">
+</head>
+<body>
+<header class="study-header">
+  <div class="study-header-inner">
+    <a class="brand" href="../index.html">GodLights Study</a>
+    <nav class="study-nav">
+      <a href="../../index.html">Home</a>
+      <a href="../cloudflare-workers-course/index.html">Cloudflare Workers 강의</a>
+      <a href="https://online-compiler.edshin09.workers.dev/" target="_blank" rel="noopener">온라인 컴파일러 열기 ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="study-main">
+<article class="markdown-body">
+<h1>실습 코드: sample-worker</h1>
+<p>이 강의의 <code>cloudflare-workers-course/sample-worker/</code> 디렉터리에 들어 있는 예제 코드입니다. JS 코드는 아래 버튼으로 복사하거나 온라인 컴파일러(Node.js 환경)에서 실행해볼 수 있습니다. 단, <code>env</code>, <code>ctx</code>, Workers KV 같은 Cloudflare Workers 전용 API는 일반 Node.js 샌드박스에서는 동작하지 않으니 로직 확인용으로만 참고하세요.</p>
+<h2 id="src-index-js"><code>src/index.js</code></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">js</span><span class="code-actions"><button type="button" class="copy-btn" data-code="/**
+ * Cloudflare Workers 강의용 샘플 워커
+ *
+ * 라우트:
+ *  GET  /            -&gt; 환영 페이지 (HTML)
+ *  GET  /api/hello   -&gt; JSON 응답, env 변수 사용 예시
+ *  GET  /api/visits  -&gt; Workers KV를 이용한 방문 횟수 카운터
+ *  그 외             -&gt; 404 응답
+ */
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    if (url.pathname === &quot;/&quot;) {
+      return new Response(renderHomePage(), {
+        headers: { &quot;content-type&quot;: &quot;text/html; charset=UTF-8&quot; },
+      });
+    }
+
+    if (url.pathname === &quot;/api/hello&quot;) {
+      const body = {
+        message: `${env.GREETING ?? &quot;Hello&quot;}, Cloudflare Workers!`,
+        timestamp: new Date().toISOString(),
+      };
+      return Response.json(body);
+    }
+
+    if (url.pathname === &quot;/api/visits&quot;) {
+      return handleVisits(env);
+    }
+
+    return new Response(&quot;Not Found&quot;, { status: 404 });
+  },
+};
+
+async function handleVisits(env) {
+  if (!env.VISITS_KV) {
+    return Response.json(
+      { error: &quot;VISITS_KV binding이 설정되지 않았습니다. wrangler.jsonc를 확인하세요.&quot; },
+      { status: 500 }
+    );
+  }
+
+  const current = await env.VISITS_KV.get(&quot;count&quot;);
+  const next = (Number(current) || 0) + 1;
+  await env.VISITS_KV.put(&quot;count&quot;, String(next));
+
+  return Response.json({ visits: next });
+}
+
+function renderHomePage() {
+  return `&lt;!doctype html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot; /&gt;
+    &lt;title&gt;Cloudflare Workers 샘플&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body style=&quot;font-family: sans-serif;&quot;&gt;
+    &lt;h1&gt;Cloudflare Workers 샘플 프로젝트&lt;/h1&gt;
+    &lt;ul&gt;
+      &lt;li&gt;&lt;a href=&quot;/api/hello&quot;&gt;/api/hello&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;/api/visits&quot;&gt;/api/visits&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/body&gt;
+&lt;/html&gt;`;
+}">복사</button><button type="button" class="run-btn" data-code="/**
+ * Cloudflare Workers 강의용 샘플 워커
+ *
+ * 라우트:
+ *  GET  /            -&gt; 환영 페이지 (HTML)
+ *  GET  /api/hello   -&gt; JSON 응답, env 변수 사용 예시
+ *  GET  /api/visits  -&gt; Workers KV를 이용한 방문 횟수 카운터
+ *  그 외             -&gt; 404 응답
+ */
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    if (url.pathname === &quot;/&quot;) {
+      return new Response(renderHomePage(), {
+        headers: { &quot;content-type&quot;: &quot;text/html; charset=UTF-8&quot; },
+      });
+    }
+
+    if (url.pathname === &quot;/api/hello&quot;) {
+      const body = {
+        message: `${env.GREETING ?? &quot;Hello&quot;}, Cloudflare Workers!`,
+        timestamp: new Date().toISOString(),
+      };
+      return Response.json(body);
+    }
+
+    if (url.pathname === &quot;/api/visits&quot;) {
+      return handleVisits(env);
+    }
+
+    return new Response(&quot;Not Found&quot;, { status: 404 });
+  },
+};
+
+async function handleVisits(env) {
+  if (!env.VISITS_KV) {
+    return Response.json(
+      { error: &quot;VISITS_KV binding이 설정되지 않았습니다. wrangler.jsonc를 확인하세요.&quot; },
+      { status: 500 }
+    );
+  }
+
+  const current = await env.VISITS_KV.get(&quot;count&quot;);
+  const next = (Number(current) || 0) + 1;
+  await env.VISITS_KV.put(&quot;count&quot;, String(next));
+
+  return Response.json({ visits: next });
+}
+
+function renderHomePage() {
+  return `&lt;!doctype html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot; /&gt;
+    &lt;title&gt;Cloudflare Workers 샘플&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body style=&quot;font-family: sans-serif;&quot;&gt;
+    &lt;h1&gt;Cloudflare Workers 샘플 프로젝트&lt;/h1&gt;
+    &lt;ul&gt;
+      &lt;li&gt;&lt;a href=&quot;/api/hello&quot;&gt;/api/hello&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;/api/visits&quot;&gt;/api/visits&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/body&gt;
+&lt;/html&gt;`;
+}" data-compiler="https://online-compiler.edshin09.workers.dev/">▶ 컴파일러에서 실행</button></span></div><div class="codehilite"><pre><span></span><span class="cm">/**</span>
+<span class="cm"> * Cloudflare Workers 강의용 샘플 워커</span>
+<span class="cm"> *</span>
+<span class="cm"> * 라우트:</span>
+<span class="cm"> *  GET  /            -&gt; 환영 페이지 (HTML)</span>
+<span class="cm"> *  GET  /api/hello   -&gt; JSON 응답, env 변수 사용 예시</span>
+<span class="cm"> *  GET  /api/visits  -&gt; Workers KV를 이용한 방문 횟수 카운터</span>
+<span class="cm"> *  그 외             -&gt; 404 응답</span>
+<span class="cm"> */</span>
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">async</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">request</span><span class="p">,</span><span class="w"> </span><span class="nx">env</span><span class="p">,</span><span class="w"> </span><span class="nx">ctx</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">URL</span><span class="p">(</span><span class="nx">request</span><span class="p">.</span><span class="nx">url</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">url</span><span class="p">.</span><span class="nx">pathname</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">&quot;/&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Response</span><span class="p">(</span><span class="nx">renderHomePage</span><span class="p">(),</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">headers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">&quot;content-type&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;text/html; charset=UTF-8&quot;</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">url</span><span class="p">.</span><span class="nx">pathname</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">&quot;/api/hello&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">message</span><span class="o">:</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">env</span><span class="p">.</span><span class="nx">GREETING</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s2">&quot;Hello&quot;</span><span class="si">}</span><span class="sb">, Cloudflare Workers!`</span><span class="p">,</span>
+<span class="w">        </span><span class="nx">timestamp</span><span class="o">:</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">().</span><span class="nx">toISOString</span><span class="p">(),</span>
+<span class="w">      </span><span class="p">};</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">body</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">url</span><span class="p">.</span><span class="nx">pathname</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">&quot;/api/visits&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="nx">handleVisits</span><span class="p">(</span><span class="nx">env</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Response</span><span class="p">(</span><span class="s2">&quot;Not Found&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="mf">404</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">};</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">handleVisits</span><span class="p">(</span><span class="nx">env</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">env</span><span class="p">.</span><span class="nx">VISITS_KV</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;VISITS_KV binding이 설정되지 않았습니다. wrangler.jsonc를 확인하세요.&quot;</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="mf">500</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">env</span><span class="p">.</span><span class="nx">VISITS_KV</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">&quot;count&quot;</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nb">Number</span><span class="p">(</span><span class="nx">current</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">;</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">env</span><span class="p">.</span><span class="nx">VISITS_KV</span><span class="p">.</span><span class="nx">put</span><span class="p">(</span><span class="s2">&quot;count&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">next</span><span class="p">));</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">visits</span><span class="o">:</span><span class="w"> </span><span class="nx">next</span><span class="w"> </span><span class="p">});</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">renderHomePage</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="sb">`&lt;!doctype html&gt;</span>
+<span class="sb">&lt;html lang=&quot;ko&quot;&gt;</span>
+<span class="sb">  &lt;head&gt;</span>
+<span class="sb">    &lt;meta charset=&quot;UTF-8&quot; /&gt;</span>
+<span class="sb">    &lt;title&gt;Cloudflare Workers 샘플&lt;/title&gt;</span>
+<span class="sb">  &lt;/head&gt;</span>
+<span class="sb">  &lt;body style=&quot;font-family: sans-serif;&quot;&gt;</span>
+<span class="sb">    &lt;h1&gt;Cloudflare Workers 샘플 프로젝트&lt;/h1&gt;</span>
+<span class="sb">    &lt;ul&gt;</span>
+<span class="sb">      &lt;li&gt;&lt;a href=&quot;/api/hello&quot;&gt;/api/hello&lt;/a&gt;&lt;/li&gt;</span>
+<span class="sb">      &lt;li&gt;&lt;a href=&quot;/api/visits&quot;&gt;/api/visits&lt;/a&gt;&lt;/li&gt;</span>
+<span class="sb">    &lt;/ul&gt;</span>
+<span class="sb">  &lt;/body&gt;</span>
+<span class="sb">&lt;/html&gt;`</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<h2 id="wrangler-jsonc"><code>wrangler.jsonc</code></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">json</span><span class="code-actions"><button type="button" class="copy-btn" data-code="{
+  &quot;$schema&quot;: &quot;node_modules/wrangler/config-schema.json&quot;,
+  &quot;name&quot;: &quot;cloudflare-workers-course-sample&quot;,
+  &quot;main&quot;: &quot;src/index.js&quot;,
+  &quot;compatibility_date&quot;: &quot;2024-11-01&quot;,
+  &quot;vars&quot;: {
+    &quot;GREETING&quot;: &quot;Hello&quot;
+  },
+  &quot;kv_namespaces&quot;: [
+    {
+      &quot;binding&quot;: &quot;VISITS_KV&quot;,
+      &quot;id&quot;: &quot;REPLACE_WITH_YOUR_KV_NAMESPACE_ID&quot;
+    }
+  ]
+}">복사</button></span></div><div class="codehilite"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;$schema&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;node_modules/wrangler/config-schema.json&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;cloudflare-workers-course-sample&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;main&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;src/index.js&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;compatibility_date&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2024-11-01&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;vars&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;GREETING&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Hello&quot;</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;kv_namespaces&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;binding&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;VISITS_KV&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;REPLACE_WITH_YOUR_KV_NAMESPACE_ID&quot;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<h2 id="package-json"><code>package.json</code></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">json</span><span class="code-actions"><button type="button" class="copy-btn" data-code="{
+  &quot;name&quot;: &quot;cloudflare-workers-course-sample&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;private&quot;: true,
+  &quot;description&quot;: &quot;Cloudflare Workers 강의용 샘플 프로젝트&quot;,
+  &quot;scripts&quot;: {
+    &quot;dev&quot;: &quot;wrangler dev&quot;,
+    &quot;deploy&quot;: &quot;wrangler deploy&quot;
+  },
+  &quot;devDependencies&quot;: {
+    &quot;wrangler&quot;: &quot;^4.0.0&quot;
+  }
+}">복사</button></span></div><div class="codehilite"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;cloudflare-workers-course-sample&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1.0.0&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;private&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Cloudflare Workers 강의용 샘플 프로젝트&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;scripts&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;dev&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;wrangler dev&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;deploy&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;wrangler deploy&quot;</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;devDependencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;wrangler&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;^4.0.0&quot;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</article>
+</main>
+<footer class="study-footer">
+  <p>자료 출처: <a href="https://github.com/God-Lights/study/tree/Cloudflare" target="_blank" rel="noopener">God-Lights/study (Cloudflare 브랜치)</a></p>
+</footer>
+<script src="../study.js"></script>
+</body>
+</html>

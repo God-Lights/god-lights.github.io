@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>9. 커스텀 도메인 연결하기 - GodLights Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../pygments.css">
+<link rel="stylesheet" href="../study.css">
+</head>
+<body>
+<header class="study-header">
+  <div class="study-header-inner">
+    <a class="brand" href="../index.html">GodLights Study</a>
+    <nav class="study-nav">
+      <a href="../../index.html">Home</a>
+      <a href="../cloudflare-workers-course/index.html">Cloudflare Workers 강의</a>
+      <a href="https://online-compiler.edshin09.workers.dev/" target="_blank" rel="noopener">온라인 컴파일러 열기 ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="study-main">
+<article class="markdown-body">
+<h1>9. 커스텀 도메인 연결하기</h1>
+<p>기본으로 제공되는 <code>*.workers.dev</code> 대신, 여러분이 소유한 도메인으로 Worker를 서비스하는 방법입니다.</p>
+<h2>9.1 사전 조건</h2>
+<p>도메인이 Cloudflare에 등록되어 있어야 합니다 (네임서버가 Cloudflare로 연결되어 있어야 함). 아직 도메인이 없다면 <a href="https://www.cloudflare.com/products/registrar/">Cloudflare Registrar</a>나 다른 등록기관에서 구매한 뒤 Cloudflare에 사이트로 추가하면 됩니다.</p>
+<h2>9.2 방법 1 — 대시보드에서 연결</h2>
+<ol>
+<li><a href="https://dash.cloudflare.com/">Cloudflare 대시보드</a> → <strong>Workers &amp; Pages</strong> → 배포한 Worker 선택</li>
+<li><strong>Settings → Domains &amp; Routes</strong> 탭 이동</li>
+<li><strong>Add</strong> → <strong>Custom Domain</strong> 선택 후 원하는 서브도메인 입력 (예: <code>api.example.com</code>)</li>
+<li>저장하면 자동으로 DNS 레코드가 생성되고 SSL 인증서가 발급됩니다.</li>
+</ol>
+<h2>9.3 방법 2 — wrangler.jsonc에서 라우트 설정</h2>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">jsonc</span><span class="code-actions"><button type="button" class="copy-btn" data-code="{
+  &quot;name&quot;: &quot;cloudflare-workers-course-sample&quot;,
+  &quot;main&quot;: &quot;src/index.js&quot;,
+  &quot;compatibility_date&quot;: &quot;2024-11-01&quot;,
+  &quot;routes&quot;: [
+    {
+      &quot;pattern&quot;: &quot;api.example.com/*&quot;,
+      &quot;custom_domain&quot;: true
+    }
+  ]
+}">복사</button></span></div><div class="codehilite"><pre><span></span>{
+  &quot;name&quot;: &quot;cloudflare-workers-course-sample&quot;,
+  &quot;main&quot;: &quot;src/index.js&quot;,
+  &quot;compatibility_date&quot;: &quot;2024-11-01&quot;,
+  &quot;routes&quot;: [
+    {
+      &quot;pattern&quot;: &quot;api.example.com/*&quot;,
+      &quot;custom_domain&quot;: true
+    }
+  ]
+}
+</pre></div>
+</div>
+<p>설정 후 다시 배포하면 라우트가 적용됩니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">bash</span><span class="code-actions"><button type="button" class="copy-btn" data-code="npx wrangler deploy">복사</button></span></div><div class="codehilite"><pre><span></span>npx<span class="w"> </span>wrangler<span class="w"> </span>deploy
+</pre></div>
+</div>
+<h2>9.4 여러 경로 패턴 매칭하기</h2>
+<p>전체 도메인이 아니라 특정 경로에만 Worker를 붙이고 싶다면 zone 기반 라우트를 사용할 수 있습니다.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-lang">jsonc</span><span class="code-actions"><button type="button" class="copy-btn" data-code="{
+  &quot;routes&quot;: [
+    { &quot;pattern&quot;: &quot;example.com/api/*&quot;, &quot;zone_name&quot;: &quot;example.com&quot; }
+  ]
+}">복사</button></span></div><div class="codehilite"><pre><span></span>{
+  &quot;routes&quot;: [
+    { &quot;pattern&quot;: &quot;example.com/api/*&quot;, &quot;zone_name&quot;: &quot;example.com&quot; }
+  ]
+}
+</pre></div>
+</div>
+<p>이렇게 하면 <code>example.com/api/*</code>로 오는 요청만 Worker가 처리하고, 나머지 경로는 기존 웹사이트(Cloudflare 뒤에 있는 오리진 서버)가 그대로 처리합니다.</p>
+<h2>참고 자료</h2>
+<ul>
+<li><a href="https://developers.cloudflare.com/workers/configuration/routing/custom-domains/">커스텀 도메인 공식 문서</a></li>
+<li><a href="https://developers.cloudflare.com/workers/configuration/routing/routes/">Routes 설정 가이드</a></li>
+</ul>
+<p>➡️ <a href="10-next-steps.html">다음: 다음 단계 &amp; 참고 자료</a>
+⬅️ <a href="08-deployment.html">이전: 실제로 배포하기</a></p>
+</article>
+</main>
+<footer class="study-footer">
+  <p>자료 출처: <a href="https://github.com/God-Lights/study/tree/Cloudflare" target="_blank" rel="noopener">God-Lights/study (Cloudflare 브랜치)</a></p>
+</footer>
+<script src="../study.js"></script>
+</body>
+</html>
