@@ -101,3 +101,4 @@ footer{grid-area:foot;display:flex;align-items:center;gap:14px;padding:8px 16px;
 .slideonly .arrow:disabled{visibility:hidden}
 .slideonly.dark .arrow{background:#17181C;color:#F4F0E6;border-color:#4a4b50}
 @media (max-width:860px){.slideonly main{padding:0 48px}.slideonly .arrow{width:40px;height:40px}.slideonly .arrow.l{left:4px}.slideonly .arrow.r{right:4px}}
+.script aside p.cue{font-style:italic;margin:4px 0}.script aside p{margin:0 0 12px}
