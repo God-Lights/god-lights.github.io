@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1024px"
+	 height="1024px" viewBox="0 0 1024 1024" style="enable-background:new 0 0 1024 1024;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#303030;stroke:#2B2B2B;stroke-width:22;stroke-linejoin:round;stroke-linecap:round;stroke-miterlimit:10;}
+	.st1{fill:#575757;stroke:#2B2B2B;stroke-width:22;stroke-linejoin:round;stroke-linecap:round;stroke-miterlimit:10;}
+	.st2{fill:#707070;stroke:#2B2B2B;stroke-width:22;stroke-linejoin:round;stroke-linecap:round;stroke-miterlimit:10;}
+	.st3{fill:#B8B8B8;stroke:#2B2B2B;stroke-width:22;stroke-linejoin:round;stroke-linecap:round;stroke-miterlimit:10;}
+	.st4{fill:#3D3D3D;stroke:#2B2B2B;stroke-width:22;stroke-linejoin:round;stroke-linecap:round;stroke-miterlimit:10;}
+	.ln{fill:none;stroke:#2B2B2B;stroke-width:22;stroke-linecap:round;}
+</style>
+<g id="Layer_1">
+	<path class="st4" d="M320.5,837.5L351.4,741.7C357.5,726.3 366.8,721.7 385.3,721.7L638.7,721.7C657.2,721.7 666.5,726.3 672.6,741.7L703.5,837.5Z"/>
+	<path class="st2" d="M445.6,485.3C440.9,571.8 402.3,652.1 363.7,721.7L660.3,721.7C621.7,652.1 583.1,571.8 578.4,485.3Z"/>
+	<path class="st3" d="M459.5,423.5L564.5,423.5C574.8,423.5 583.1,431.8 583.1,442.1L583.1,466.8C583.1,477.0 574.8,485.3 564.5,485.3L459.5,485.3C449.2,485.3 440.9,477.0 440.9,466.8L440.9,442.1C440.9,431.8 449.2,423.5 459.5,423.5Z"/>
+	<path class="st1" d="M394.6,318.5L629.4,318.5C627.8,337.0 623.2,346.3 613.9,358.7C598.5,380.3 586.1,401.9 580.0,423.5L444.0,423.5C437.9,401.9 425.5,380.3 410.1,358.7C400.8,346.3 396.2,337.0 394.6,318.5Z"/>
+	<path class="st1" d="M474.9,253.6L549.1,253.6C566.1,253.6 580.0,267.4 580.0,284.5L580.0,284.5C580.0,301.6 566.1,315.4 549.1,315.4L474.9,315.4C457.9,315.4 444.0,301.6 444.0,284.5L444.0,284.5C444.0,267.4 457.9,253.6 474.9,253.6Z"/>
+	<path class="st2" d="M440.9,199.6C440.9,160.3 472.8,128.5 512.0,128.5C551.2,128.5 583.1,160.3 583.1,199.6C583.1,238.8 551.2,270.6 512.0,270.6C472.8,270.6 440.9,238.8 440.9,199.6Z"/>
+</g>
+</svg>
