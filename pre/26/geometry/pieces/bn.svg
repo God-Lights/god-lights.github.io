@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1024px"
+	 height="1024px" viewBox="0 0 1024 1024" style="enable-background:new 0 0 1024 1024;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#303030;stroke:#2B2B2B;stroke-width:22;stroke-linejoin:round;stroke-linecap:round;stroke-miterlimit:10;}
+	.st1{fill:#575757;stroke:#2B2B2B;stroke-width:22;stroke-linejoin:round;stroke-linecap:round;stroke-miterlimit:10;}
+	.st2{fill:#707070;stroke:#2B2B2B;stroke-width:22;stroke-linejoin:round;stroke-linecap:round;stroke-miterlimit:10;}
+	.st3{fill:#B8B8B8;stroke:#2B2B2B;stroke-width:22;stroke-linejoin:round;stroke-linecap:round;stroke-miterlimit:10;}
+	.st4{fill:#3D3D3D;stroke:#2B2B2B;stroke-width:22;stroke-linejoin:round;stroke-linecap:round;stroke-miterlimit:10;}
+	.ln{fill:none;stroke:#2B2B2B;stroke-width:22;stroke-linecap:round;}
+</style>
+<g id="Layer_1">
+	<path class="st4" d="M284.7,837.5L325.8,733.3C334.6,709.8 346.4,696.6 374.2,696.6L697.2,696.6C726.5,696.6 748.6,718.6 757.4,748.0L772.0,837.5Z"/>
+	<path class="st2" d="M413.9,128.5C433.0,150.5 457.9,163.7 491.7,169.6C557.7,172.5 631.1,197.5 682.5,266.5C722.1,329.6 733.9,454.4 741.2,557.1C745.6,615.8 745.6,667.2 725.1,703.9L369.8,703.9C381.6,642.3 410.9,589.4 466.7,560.1C518.1,530.7 546.0,480.8 521.0,417.7C510.8,392.7 496.1,372.2 487.3,361.9C455.0,381.0 408.0,398.6 378.6,428.0C355.2,442.6 308.2,430.9 275.9,417.7C252.4,403.0 246.5,381.0 256.8,359.0C275.9,329.6 315.5,304.6 330.2,266.5C340.5,222.4 374.2,178.4 413.9,128.5Z"/>
+	<path class="st0" d="M443.2,222.4C443.2,217.6 447.2,213.6 452.0,213.6C456.9,213.6 460.9,217.6 460.9,222.4C460.9,227.3 456.9,231.3 452.0,231.3C447.2,231.3 443.2,227.3 443.2,222.4Z"/>
+</g>
+</svg>
